@@ -56,6 +56,18 @@ check_pinned() {
   report "$description" "$result"
 }
 
+# check_warning <description> <case> <desktop ID> <true if a warning is expected>
+check_warning() {
+  local warned=false result=false
+  if grep -qF "Warning: $3 is pinned" "$tmp/$2.log"; then
+    warned=true
+  fi
+  if [[ "$warned" == "$4" ]]; then
+    result=true
+  fi
+  report "$1" "$result"
+}
+
 run_module untouched
 check_pinned "default favorites are replaced by the full list" untouched "$default_list"
 
@@ -65,9 +77,13 @@ check_pinned "an emptied list gets the full list" emptied "$default_list"
 
 # One app from the list, out of order, between two others.
 pin customized "['mine.desktop', 'google-chrome.desktop', 'gone.desktop']"
+mkdir -p "$tmp/customized/.local/share/applications"
+touch "$tmp/customized/.local/share/applications/mine.desktop"
 run_module customized
 customized_list="['mine.desktop', 'google-chrome.desktop', 'gone.desktop', 'org.gnome.Ptyxis.desktop', 'org.gnome.Nautilus.desktop', 'brave-browser.desktop', 'org.mozilla.firefox.desktop', 'com.microsoft.VSCode.desktop', 'com.discordapp.Discord.desktop', 'md.obsidian.Obsidian.desktop']"
 check_pinned "existing apps stay first and missing ones are added" customized "$customized_list"
+check_warning "an app that is not installed gives a warning" customized gone.desktop true
+check_warning "an installed app gives no warning" customized mine.desktop false
 
 run_module customized
 check_pinned "a second run changes nothing" customized "$customized_list"

@@ -105,6 +105,28 @@ if [[ "${saved_favorites#@as }" != "$favorites" || "$show_favorites" != "true" ]
   exit 1
 fi
 
+# gsettings accepts any name, so an app that is not installed (or whose desktop
+# ID changed) would only be missing from the dock. This includes apps pinned before.
+desktop_dirs=(
+  "$HOME/.local/share/applications"
+  "$HOME/.local/share/flatpak/exports/share/applications"
+  /var/lib/flatpak/exports/share/applications
+  /usr/local/share/applications
+  /usr/share/applications
+)
+IFS=', ' read -ra pinned_apps <<< "${favorites//[\[\]\']/}"
+for desktop_id in "${pinned_apps[@]}"; do
+  found=false
+  for dir in "${desktop_dirs[@]}"; do
+    if [[ -e "$dir/$desktop_id" ]]; then
+      found=true
+    fi
+  done
+  if [[ "$found" == false ]]; then
+    printf 'Warning: %s is pinned, but no installed app has this desktop ID.\n' "$desktop_id" >&2
+  fi
+done
+
 # Saved preferences and a loaded extension are different things. Report what
 # the current GNOME session knows; a first installation may need a new login.
 if [[ -S "${XDG_RUNTIME_DIR:-}/bus" ]]; then
