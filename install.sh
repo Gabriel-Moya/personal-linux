@@ -3,9 +3,9 @@
 set -euo pipefail
 trap 'printf "Error on line %s. Installation stopped.\n" "$LINENO" >&2' ERR
 
-# =============================================
-# Personal setup for Fedora 44 Gnome version  #
-# =============================================
+# ===============================================
+# Personal setup for Fedora Workstation (GNOME) #
+# ===============================================
 
 # Usage: sudo bash install.sh [module...]
 # Without arguments, every module runs in the order of ALL_MODULES.
