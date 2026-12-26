@@ -3,15 +3,25 @@
 set -euo pipefail
 trap 'printf "Error on line %s. Installation stopped.\n" "$LINENO" >&2' ERR
 
-# =============================================
-# Personal setup for Fedora 44 Gnome version  #
-# =============================================
+# ===============================================
+# Personal setup for Fedora Workstation (GNOME) #
+# ===============================================
 
 # Usage: sudo bash install.sh [module...]
 # Without arguments, every module runs in the order of ALL_MODULES.
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ALL_MODULES=(repos packages jetbrains-toolbox docker gnome discord-badge cedilla)
+
+# The module that each one needs. When a module fails, the ones that need it
+# are skipped and the others still run.
+declare -A NEEDS=(
+  [packages]=repos
+  [jetbrains-toolbox]=packages
+  [docker]=packages
+  [gnome]=packages
+  [discord-badge]=packages
+)
 
 if [ "$EUID" -ne 0 ]; then
   echo "Please run this script as root (e.g., using sudo)."
@@ -25,6 +35,7 @@ if [[ -z "$TARGET_USER" || "$TARGET_USER" == "root" ]]; then
 fi
 id "$TARGET_USER" > /dev/null
 
+# shellcheck source=/dev/null
 os_id="$(. /etc/os-release && printf '%s' "${ID:-}")"
 if [[ "$os_id" != "fedora" ]]; then
   printf 'This setup only supports Fedora (found: %s).\n' "${os_id:-unknown}" >&2
@@ -52,12 +63,49 @@ for module in "${modules[@]}"; do
   fi
 done
 
+failed=()
+skipped=()
+# Failed and skipped modules, in the order to run them again.
+run_again=()
+declare -A not_done=()
+
 for module in "${modules[@]}"; do
-  printf '==> %s\n' "$module"
-  bash "$REPO_DIR/modules/$module.sh" || {
-    printf 'Module %s failed. Installation stopped.\n' "$module" >&2
-    exit 1
-  }
+  needed="${NEEDS[$module]:-}"
+  if [[ -n "$needed" && -n "${not_done[$needed]:-}" ]]; then
+    printf '==> %s: skipped, because it needs %s\n' "$module" "$needed"
+    skipped+=("$module")
+  else
+    printf '==> %s\n' "$module"
+    if bash "$REPO_DIR/modules/$module.sh"; then
+      continue
+    fi
+    printf 'Module %s failed.\n' "$module" >&2
+    failed+=("$module")
+  fi
+  not_done[$module]=1
+  run_again+=("$module")
 done
 
-echo "Installation complete. Log out and log back in to apply the GNOME extensions and Docker group changes."
+if [[ ${#run_again[@]} -gt 0 ]]; then
+  printf 'Installation finished with errors. Failed: %s.' "${failed[*]}" >&2
+  if [[ ${#skipped[@]} -gt 0 ]]; then
+    printf ' Skipped: %s.' "${skipped[*]}" >&2
+  fi
+  printf '\nFix the errors above and run them again: sudo bash install.sh %s\n' "${run_again[*]}" >&2
+  exit 1
+fi
+
+# What only takes effect in a new login, for the modules that ran.
+relogin=""
+for module in "${modules[@]}"; do
+  case "$module" in
+    docker) relogin+="${relogin:+ and }the Docker group" ;;
+    gnome) relogin+="${relogin:+ and }the GNOME extensions" ;;
+  esac
+done
+
+if [[ -n "$relogin" ]]; then
+  printf 'Installation complete. Log out and log back in to apply %s.\n' "$relogin"
+else
+  echo "Installation complete."
+fi

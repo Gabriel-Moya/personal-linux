@@ -14,15 +14,15 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/Gabriel-Moya/personal-li
 
 ## Modules
 
-`install.sh` runs these modules in order. Modules in `modules/` run as root; the scripts in `modules/user/` run as the desktop user.
+`install.sh` runs these modules in order. Modules in `modules/` run as root; the scripts in `modules/user/` run as the desktop user. `lib/` has the functions they share.
 
 | Module | What it does |
 |---|---|
-| `repos` | RPM Fusion, Flathub, VS Code, Docker and Google Chrome repositories |
-| `packages` | Brave, Flatpak apps (`packages/flatpak.txt`) and DNF packages (`packages/dnf.txt`) |
+| `repos` | RPM Fusion, Flathub, VS Code, Docker, Google Chrome and Brave repositories |
+| `packages` | Flatpak apps (`packages/flatpak.txt`) and DNF packages (`packages/dnf.txt`) |
 | `jetbrains-toolbox` | Installs JetBrains Toolbox in the user's home |
 | `docker` | Enables Docker and adds the user to the `docker` group |
-| `gnome` | Enables the AppIndicator and Dash to Dock extensions, dock settings and pinned apps |
+| `gnome` | Enables the AppIndicator and Dash to Dock extensions, dock settings and pinned apps (keeps the ones you already pinned and adds the ones missing from its list at the end) |
 | `discord-badge` | Shows Discord's unread counter on its dock icon (see [Discord badge](#discord-badge)) |
 | `cedilla` | Makes `'` + `c` type `ç` on the US international layout (see [Cedilla](#cedilla)) |
 
@@ -31,6 +31,16 @@ To run only some modules, pass their names:
 ```bash
 sudo bash install.sh gnome
 ```
+
+Without a local copy of the repository, put `_` before the names. `bash -c` takes the first word after the script as the script's own name, so `boot.sh` stops with an error if a module name is there.
+
+```bash
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/Gabriel-Moya/personal-linux/refs/heads/master/boot.sh)" _ gnome
+```
+
+When a module fails, the modules that need it are skipped and the others still run. `packages` needs `repos`; `jetbrains-toolbox`, `docker`, `gnome` and `discord-badge` need `packages`. The summary at the end shows the command that runs the failed and skipped modules again.
+
+A module that runs alone stops with the name of the module to run first when what it needs is not installed.
 
 ## Discord badge
 
@@ -58,11 +68,13 @@ dbus-monitor --session "interface='com.canonical.Unity.LauncherEntry'"
 To undo it:
 
 ```bash
-flatpak override --user --unset-env=XDG_CURRENT_DESKTOP com.discordapp.Discord
+flatpak override --user --reset com.discordapp.Discord
 systemctl --user disable --now discord-badge-bridge.service
 rm ~/.local/bin/discord-badge-bridge.py ~/.config/systemd/user/discord-badge-bridge.service
 systemctl --user daemon-reload
 ```
+
+`--reset` removes every user override for Discord, including any you added yourself. Restart Discord afterwards.
 
 ## Cedilla
 
@@ -85,6 +97,16 @@ If `~/.config/ibus/Compose`, `~/.config/gtk-4.0/Compose` or `~/.config/gtk-3.0/C
 
 To undo it, remove those lines from `~/.XCompose` (or delete the file if the module created it) and run `ibus restart`.
 
+## Tests
+
+From your regular user account (not with `sudo`):
+
+```bash
+for test in tests/*.sh; do bash "$test"; done
+```
+
+The tests use fake commands, temporary home directories and their own D-Bus sessions, so nothing is installed and your settings are not touched. `tests/gnome-favorites.sh` needs the packages from `packages/dnf.txt`. GitHub Actions runs the tests and ShellCheck on every pull request (`.github/workflows/tests.yml`).
+
 ## Testing in a VM
 
 From Git Bash on the host, with SSH enabled on the VM (`sudo systemctl enable --now sshd`) and a `fedora-vm` entry in `~/.ssh/config`:
@@ -100,9 +122,11 @@ To test the `curl` flow from a pushed branch:
 REF=my-branch bash -c "$(curl -fsSL https://raw.githubusercontent.com/Gabriel-Moya/personal-linux/refs/heads/my-branch/boot.sh)"
 ```
 
+`REF` chooses what `boot.sh` downloads. It can also be a tag or a commit.
+
 ## TODO
 
-- Install video codecs
+- Install the remaining video codecs (`libavcodec-freeworld` and `vlc-plugin-ffmpeg` are already in `packages/dnf.txt`)
 - Create directories like `~/dev` to store GitHub projects
 - Configure zsh and oh-my-zsh
 - Configure window tiling

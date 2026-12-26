@@ -5,6 +5,7 @@ vlc
 vlc-plugin-ffmpeg
 libavcodec-freeworld
 google-chrome-stable
+brave-browser
 # Docker packages
 docker-ce
 docker-ce-cli

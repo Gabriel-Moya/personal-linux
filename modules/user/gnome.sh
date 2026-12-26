@@ -4,12 +4,22 @@
 set -euo pipefail
 trap 'printf "GNOME configuration: error on line %s.\n" "$LINENO" >&2' ERR
 
+: "${REPO_DIR:?run this module through install.sh}"
+
+# shellcheck source=lib/needs.sh
+. "$REPO_DIR/lib/needs.sh"
+
 printf 'GNOME settings: user=%s home=%s bus=%s\n' "$(id -un)" "$HOME" "${DBUS_SESSION_BUS_ADDRESS:-unset}"
 
 extension_uuids=(
   appindicatorsupport@rgcjonas.gmail.com
   dash-to-dock@micxgx.gmail.com
 )
+
+# The dock settings below only exist once the extension's package is installed.
+for uuid in "${extension_uuids[@]}"; do
+  needs_module packages "The GNOME extension $uuid" test -d "/usr/share/gnome-shell/extensions/$uuid"
+done
 
 for uuid in "${extension_uuids[@]}"; do
   enabled="$(gsettings get org.gnome.shell enabled-extensions)"
@@ -45,22 +55,31 @@ gsettings set org.gnome.shell.extensions.dash-to-dock dash-max-icon-size 32
 # Show unread counters (badges) on the dock icons.
 gsettings set org.gnome.shell.extensions.dash-to-dock show-icons-notifications-counter true
 
-# Pinned applications, from left to right. This replaces the existing favorites.
+# Pinned applications, from left to right.
 favorite_apps=(
   org.gnome.Ptyxis.desktop         # Terminal
   org.gnome.Nautilus.desktop       # Files
   brave-browser.desktop           # Brave
   google-chrome.desktop           # Chrome
   org.mozilla.firefox.desktop     # Firefox
-  code.desktop                    # Visual Studio Code
+  com.microsoft.VSCode.desktop    # Visual Studio Code
   com.discordapp.Discord.desktop  # Discord (Flatpak)
   md.obsidian.Obsidian.desktop     # Obsidian (Flatpak)
 )
-favorites="["
+
+# dconf prints nothing while the favorites are still Fedora's defaults, and then
+# the list above replaces them. Once they were changed, keep the existing apps
+# and their order, and add only the missing ones at the end.
+favorites="$(dconf read /org/gnome/shell/favorite-apps)"
+favorites="${favorites#@as }"
+favorites="${favorites:-[]}"
 for desktop_id in "${favorite_apps[@]}"; do
-  favorites+="'$desktop_id', "
+  if [[ "$favorites" != *"'$desktop_id'"* ]]; then
+    favorites="${favorites%]}, '$desktop_id']"
+  fi
 done
-favorites="${favorites%, }]"
+# Starting from an empty list leaves a separator before the first app.
+favorites="${favorites/#"[, "/"["}"
 gsettings set org.gnome.shell favorite-apps "$favorites"
 gsettings set org.gnome.shell.extensions.dash-to-dock show-favorites true
 
@@ -95,6 +114,28 @@ if [[ "${saved_favorites#@as }" != "$favorites" || "$show_favorites" != "true" ]
   echo "GNOME configuration: the pinned applications or their order were not saved correctly." >&2
   exit 1
 fi
+
+# gsettings accepts any name, so an app that is not installed (or whose desktop
+# ID changed) would only be missing from the dock. This includes apps pinned before.
+desktop_dirs=(
+  "$HOME/.local/share/applications"
+  "$HOME/.local/share/flatpak/exports/share/applications"
+  /var/lib/flatpak/exports/share/applications
+  /usr/local/share/applications
+  /usr/share/applications
+)
+IFS=', ' read -ra pinned_apps <<< "${favorites//[\[\]\']/}"
+for desktop_id in "${pinned_apps[@]}"; do
+  found=false
+  for dir in "${desktop_dirs[@]}"; do
+    if [[ -e "$dir/$desktop_id" ]]; then
+      found=true
+    fi
+  done
+  if [[ "$found" == false ]]; then
+    printf 'Warning: %s is pinned, but no installed app has this desktop ID.\n' "$desktop_id" >&2
+  fi
+done
 
 # Saved preferences and a loaded extension are different things. Report what
 # the current GNOME session knows; a first installation may need a new login.

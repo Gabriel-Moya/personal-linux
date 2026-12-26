@@ -5,17 +5,8 @@ trap 'printf "%s: error on line %s.\n" "$0" "$LINENO" >&2' ERR
 
 : "${REPO_DIR:?run this module through install.sh}"
 
-# Prints one package per line, ignoring comments, blank lines and stray whitespace.
-read_list() {
-  local line
-  while IFS= read -r line || [[ -n "$line" ]]; do
-    line="${line%%#*}"
-    line="${line//[[:space:]]/}"
-    if [[ -n "$line" ]]; then
-      printf '%s\n' "$line"
-    fi
-  done < "$1"
-}
+# shellcheck source=lib/lists.sh
+. "$REPO_DIR/lib/lists.sh"
 
 mapfile -t DNF_PACKAGES < <(read_list "$REPO_DIR/packages/dnf.txt")
 mapfile -t FLATPAK_PACKAGES < <(read_list "$REPO_DIR/packages/flatpak.txt")
@@ -26,15 +17,21 @@ if [[ ${#DNF_PACKAGES[@]} -eq 0 || ${#FLATPAK_PACKAGES[@]} -eq 0 ]]; then
   exit 1
 fi
 
-# =======================
-# Install brave browser #
-# =======================
-curl -fsS https://dl.brave.com/install.sh | sh -eu
+# The repositories and the Flathub remote come from the repos module.
+repos_hint() {
+  echo "If a package or the Flathub remote was not found, run the repos module first: sudo bash install.sh repos" >&2
+}
 
 # Flatpak Packages
 for package in "${FLATPAK_PACKAGES[@]}"; do
-  flatpak install -y flathub "$package"
+  if ! flatpak install -y flathub "$package"; then
+    repos_hint
+    exit 1
+  fi
 done
 
 # DNF Packages
-dnf --refresh install -y "${DNF_PACKAGES[@]}"
+if ! dnf --refresh install -y "${DNF_PACKAGES[@]}"; then
+  repos_hint
+  exit 1
+fi
