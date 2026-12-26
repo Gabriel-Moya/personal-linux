@@ -126,7 +126,7 @@ REF=my-branch bash -c "$(curl -fsSL https://raw.githubusercontent.com/Gabriel-Mo
 
 ## TODO
 
-- Install video codecs
+- Install the remaining video codecs (`libavcodec-freeworld` and `vlc-plugin-ffmpeg` are already in `packages/dnf.txt`)
 - Create directories like `~/dev` to store GitHub projects
 - Configure zsh and oh-my-zsh
 - Configure window tiling
