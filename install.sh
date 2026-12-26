@@ -100,13 +100,14 @@ fi
 relogin=""
 for module in "${modules[@]}"; do
   case "$module" in
-    docker) relogin+="${relogin:+ and }the Docker group" ;;
-    gnome) relogin+="${relogin:+ and }the GNOME extensions" ;;
+    docker) relogin+="${relogin:+, }the Docker group" ;;
+    gnome) relogin+="${relogin:+, }the GNOME extensions" ;;
+    flameshot) relogin+="${relogin:+, }Flameshot in the background" ;;
   esac
 done
 
 if [[ -n "$relogin" ]]; then
-  printf 'Installation complete. Log out and log back in to apply %s.\n' "$relogin"
+  printf 'Installation complete. Log out and log back in to apply: %s.\n' "$relogin"
 else
   echo "Installation complete."
 fi
