@@ -94,4 +94,17 @@ if [[ ${#run_again[@]} -gt 0 ]]; then
   exit 1
 fi
 
-echo "Installation complete. Log out and log back in to apply the GNOME extensions and Docker group changes."
+# What only takes effect in a new login, for the modules that ran.
+relogin=""
+for module in "${modules[@]}"; do
+  case "$module" in
+    docker) relogin+="${relogin:+ and }the Docker group" ;;
+    gnome) relogin+="${relogin:+ and }the GNOME extensions" ;;
+  esac
+done
+
+if [[ -n "$relogin" ]]; then
+  printf 'Installation complete. Log out and log back in to apply %s.\n' "$relogin"
+else
+  echo "Installation complete."
+fi

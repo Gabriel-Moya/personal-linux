@@ -57,7 +57,13 @@ check() {
 
 install ""
 check "no names runs every module in order" 0 "repos packages jetbrains-toolbox docker gnome discord-badge cedilla" \
-  "Installation complete."
+  "Log out and log back in to apply the Docker group and the GNOME extensions."
+
+install "" cedilla
+check "a module that needs no new login does not ask for one" 0 "cedilla" "Installation complete." "Log out"
+
+install "" docker
+check "the new login is only for the modules that ran" 0 "docker" "to apply the Docker group." "GNOME"
 
 install "" gnome typo
 check "an unknown name stops before any module runs" 1 "" "Unknown module: typo"
