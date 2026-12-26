@@ -23,6 +23,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/Gabriel-Moya/personal-li
 | `jetbrains-toolbox` | Installs JetBrains Toolbox in the user's home |
 | `docker` | Enables Docker and adds the user to the `docker` group |
 | `gnome` | Enables the AppIndicator and Dash to Dock extensions, dock settings and pinned apps (keeps the ones you already pinned and adds the ones missing from its list at the end) |
+| `flameshot` | Opens Flameshot with the `Print` key (see [Flameshot](#flameshot)) |
 | `discord-badge` | Shows Discord's unread counter on its dock icon (see [Discord badge](#discord-badge)) |
 | `cedilla` | Makes `'` + `c` type `ç` on the US international layout (see [Cedilla](#cedilla)) |
 
@@ -38,9 +39,24 @@ Without a local copy of the repository, put `_` before the names. `bash -c` take
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/Gabriel-Moya/personal-linux/refs/heads/master/boot.sh)" _ gnome
 ```
 
-When a module fails, the modules that need it are skipped and the others still run. `packages` needs `repos`; `jetbrains-toolbox`, `docker`, `gnome` and `discord-badge` need `packages`. The summary at the end shows the command that runs the failed and skipped modules again.
+When a module fails, the modules that need it are skipped and the others still run. `packages` needs `repos`; `jetbrains-toolbox`, `docker`, `gnome`, `flameshot` and `discord-badge` need `packages`. The summary at the end shows the command that runs the failed and skipped modules again.
 
 A module that runs alone stops with the name of the module to run first when what it needs is not installed.
+
+## Flameshot
+
+The `flameshot` module makes the `Print` key open Flameshot, and only that key:
+
+- it removes `Print` from the shortcuts of GNOME's own screenshot tool;
+- it adds a custom shortcut that runs `sh -c -- "QT_QPA_PLATFORM=wayland flameshot gui"`, the command that [Flameshot recommends](https://flameshot.org/docs/guide/wayland-help/) for GNOME on Wayland.
+
+The screenshot button in the system menu, `Shift+Print` (whole screen) and `Alt+Print` (window) still use GNOME's tool. Your other custom shortcuts are kept, but if one of them already uses `Print`, remove it: only one can use the key.
+
+To undo it, delete the Flameshot shortcut in Settings > Keyboard > View and Customize Shortcuts > Custom Shortcuts. Then give the key back to GNOME:
+
+```bash
+gsettings reset org.gnome.shell.keybindings show-screenshot-ui
+```
 
 ## Discord badge
 
@@ -105,7 +121,7 @@ From your regular user account (not with `sudo`):
 for test in tests/*.sh; do bash "$test"; done
 ```
 
-The tests use fake commands, temporary home directories and their own D-Bus sessions, so nothing is installed and your settings are not touched. `tests/gnome-favorites.sh` needs the packages from `packages/dnf.txt`. GitHub Actions runs the tests and ShellCheck on every pull request (`.github/workflows/tests.yml`).
+The tests use fake commands, temporary home directories and their own D-Bus sessions, so nothing is installed and your settings are not touched. `tests/gnome-favorites.sh` needs the packages from `packages/dnf.txt`, and `tests/flameshot.sh` needs GNOME. GitHub Actions runs the tests and ShellCheck on every pull request (`.github/workflows/tests.yml`).
 
 ## Testing in a VM
 
