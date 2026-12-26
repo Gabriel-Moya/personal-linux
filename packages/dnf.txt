@@ -1,4 +1,5 @@
 zsh
+gh
 code
 flameshot
 vlc
