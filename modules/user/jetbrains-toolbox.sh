@@ -39,7 +39,10 @@ else
   download_url="${download_url%%\?*}"
   checksum="$(curl -fsSL --retry 3 "$download_url.sha256")"
   read -r expected_sha _ <<< "$checksum"
-  [[ "$expected_sha" =~ ^[[:xdigit:]]{64}$ ]]
+  if [[ ! "$expected_sha" =~ ^[[:xdigit:]]{64}$ ]]; then
+    printf 'JetBrains Toolbox: %s.sha256 does not start with a SHA-256 checksum.\n' "$download_url" >&2
+    exit 1
+  fi
   printf '%s  %s\n' "$expected_sha" "$archive" | sha256sum --check
 
   mkdir "$toolbox_tmp/app"
