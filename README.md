@@ -112,6 +112,8 @@ To test the `curl` flow from a pushed branch:
 REF=my-branch bash -c "$(curl -fsSL https://raw.githubusercontent.com/Gabriel-Moya/personal-linux/refs/heads/my-branch/boot.sh)"
 ```
 
+`REF` chooses what `boot.sh` downloads. It can also be a tag or a commit.
+
 ## TODO
 
 - Install video codecs

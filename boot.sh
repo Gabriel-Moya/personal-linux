@@ -7,7 +7,8 @@
 # To run only some modules, put _ before their names:
 # bash -c "$(curl -fsSL https://raw.githubusercontent.com/Gabriel-Moya/personal-linux/refs/heads/master/boot.sh)" _ gnome
 #
-# To test another branch, use it both in the URL and in REF:
+# To test another branch, use it both in the URL and in REF. REF chooses what
+# is downloaded, and it can also be a tag or a commit:
 # REF=my-branch bash -c "$(curl -fsSL https://raw.githubusercontent.com/Gabriel-Moya/personal-linux/refs/heads/my-branch/boot.sh)"
 
 set -euo pipefail
@@ -42,7 +43,7 @@ main() {
     sudo dnf install -y tar
   fi
 
-  curl -fsSL --retry 3 "https://github.com/Gabriel-Moya/personal-linux/archive/refs/heads/$ref.tar.gz" \
+  curl -fsSL --retry 3 "https://github.com/Gabriel-Moya/personal-linux/archive/$ref.tar.gz" \
     | tar -xz -C "$work_dir" --strip-components=1
 
   sudo bash "$work_dir/install.sh" "$@"
