@@ -26,11 +26,6 @@ if [[ ${#DNF_PACKAGES[@]} -eq 0 || ${#FLATPAK_PACKAGES[@]} -eq 0 ]]; then
   exit 1
 fi
 
-# =======================
-# Install brave browser #
-# =======================
-curl -fsS https://dl.brave.com/install.sh | sh -eu
-
 # Flatpak Packages
 for package in "${FLATPAK_PACKAGES[@]}"; do
   flatpak install -y flathub "$package"

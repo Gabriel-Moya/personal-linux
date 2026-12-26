@@ -24,3 +24,6 @@ dnf config-manager addrepo --overwrite --from-repofile=https://download.docker.c
 
 # Setup Google Chrome Repository
 dnf config-manager setopt google-chrome.enabled=1
+
+# Setup Brave Repository
+dnf config-manager addrepo --overwrite --from-repofile=https://brave-browser-rpm-release.s3.brave.com/brave-browser.repo

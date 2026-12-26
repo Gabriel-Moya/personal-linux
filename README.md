@@ -18,8 +18,8 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/Gabriel-Moya/personal-li
 
 | Module | What it does |
 |---|---|
-| `repos` | RPM Fusion, Flathub, VS Code, Docker and Google Chrome repositories |
-| `packages` | Brave, Flatpak apps (`packages/flatpak.txt`) and DNF packages (`packages/dnf.txt`) |
+| `repos` | RPM Fusion, Flathub, VS Code, Docker, Google Chrome and Brave repositories |
+| `packages` | Flatpak apps (`packages/flatpak.txt`) and DNF packages (`packages/dnf.txt`) |
 | `jetbrains-toolbox` | Installs JetBrains Toolbox in the user's home |
 | `docker` | Enables Docker and adds the user to the `docker` group |
 | `gnome` | Enables the AppIndicator and Dash to Dock extensions, dock settings and pinned apps (keeps the ones you already pinned and adds the ones missing from its list at the end) |
