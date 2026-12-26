@@ -45,7 +45,7 @@ gsettings set org.gnome.shell.extensions.dash-to-dock dash-max-icon-size 32
 # Show unread counters (badges) on the dock icons.
 gsettings set org.gnome.shell.extensions.dash-to-dock show-icons-notifications-counter true
 
-# Pinned applications, from left to right. This replaces the existing favorites.
+# Pinned applications, from left to right.
 favorite_apps=(
   org.gnome.Ptyxis.desktop         # Terminal
   org.gnome.Nautilus.desktop       # Files
@@ -56,11 +56,20 @@ favorite_apps=(
   com.discordapp.Discord.desktop  # Discord (Flatpak)
   md.obsidian.Obsidian.desktop     # Obsidian (Flatpak)
 )
-favorites="["
+
+# dconf prints nothing while the favorites are still Fedora's defaults, and then
+# the list above replaces them. Once they were changed, keep the existing apps
+# and their order, and add only the missing ones at the end.
+favorites="$(dconf read /org/gnome/shell/favorite-apps)"
+favorites="${favorites#@as }"
+favorites="${favorites:-[]}"
 for desktop_id in "${favorite_apps[@]}"; do
-  favorites+="'$desktop_id', "
+  if [[ "$favorites" != *"'$desktop_id'"* ]]; then
+    favorites="${favorites%]}, '$desktop_id']"
+  fi
 done
-favorites="${favorites%, }]"
+# Starting from an empty list leaves a separator before the first app.
+favorites="${favorites/#"[, "/"["}"
 gsettings set org.gnome.shell favorite-apps "$favorites"
 gsettings set org.gnome.shell.extensions.dash-to-dock show-favorites true
 

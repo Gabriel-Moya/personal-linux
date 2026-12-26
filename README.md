@@ -22,7 +22,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/Gabriel-Moya/personal-li
 | `packages` | Brave, Flatpak apps (`packages/flatpak.txt`) and DNF packages (`packages/dnf.txt`) |
 | `jetbrains-toolbox` | Installs JetBrains Toolbox in the user's home |
 | `docker` | Enables Docker and adds the user to the `docker` group |
-| `gnome` | Enables the AppIndicator and Dash to Dock extensions, dock settings and pinned apps |
+| `gnome` | Enables the AppIndicator and Dash to Dock extensions, dock settings and pinned apps (keeps the ones you already pinned and adds the ones missing from its list at the end) |
 | `discord-badge` | Shows Discord's unread counter on its dock icon (see [Discord badge](#discord-badge)) |
 | `cedilla` | Makes `'` + `c` type `ç` on the US international layout (see [Cedilla](#cedilla)) |
 
