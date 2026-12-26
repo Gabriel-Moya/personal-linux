@@ -38,6 +38,8 @@ Without a local copy of the repository, put `_` before the names. `bash -c` take
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/Gabriel-Moya/personal-linux/refs/heads/master/boot.sh)" _ gnome
 ```
 
+A module that runs alone stops with the name of the module to run first when what it needs is not installed.
+
 ## Discord badge
 
 The Discord Flatpak does not show its unread counter on Dash to Dock by default, for two reasons:
