@@ -13,6 +13,13 @@ bridge_file="$HOME/.local/bin/discord-badge-bridge.py"
 unit_file="$HOME/.config/systemd/user/$unit"
 wants_link="$HOME/.config/systemd/user/graphical-session.target.wants/$unit"
 
+# shellcheck source=lib/needs.sh
+. "$REPO_DIR/lib/needs.sh"
+
+needs_module packages "The Discord Flatpak" flatpak info "$app_id"
+# The bridge is a Python script that talks to D-Bus through Gio.
+needs_module packages "python3-gobject" python3 -I -c 'import gi'
+
 # Electron only sends the badge when XDG_CURRENT_DESKTOP contains Unity.
 flatpak override --user --env=XDG_CURRENT_DESKTOP=Unity:GNOME "$app_id"
 
