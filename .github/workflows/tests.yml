@@ -24,6 +24,7 @@ jobs:
     container: fedora:latest
     steps:
       # tests/gnome-favorites.sh needs dconf, a D-Bus session and both extensions.
+      # tests/flameshot.sh needs the GNOME settings schemas, which come with them.
       - name: Install what the checks need
         run: >
           dnf install -y ShellCheck git-core dconf dbus-daemon

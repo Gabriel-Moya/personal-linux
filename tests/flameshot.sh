@@ -12,6 +12,12 @@ trap 'rm -rf --one-file-system -- "$tmp"' EXIT
 
 failures=0
 
+# The module only checks that Flameshot is there, so a fake one is enough.
+mkdir "$tmp/bin"
+printf '#!/bin/bash\n' > "$tmp/bin/flameshot"
+chmod +x "$tmp/bin/flameshot"
+PATH="$tmp/bin:$PATH"
+
 # Runs a command in an isolated session that uses $tmp/<case> as home. Without
 # GIO_USE_VFS=local, gsettings starts gvfs, which mounts a folder in that home
 # and keeps running after the session ends.
@@ -46,16 +52,29 @@ check() {
 }
 
 shell_keys=org.gnome.shell.keybindings
+media_keys=org.gnome.settings-daemon.plugins.media-keys
+custom_dir=/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings
+shortcut="$media_keys.custom-keybinding:$custom_dir/flameshot/"
 
 run_module untouched
 check "the GNOME screenshot tool gives up Print" untouched "@as []" "$shell_keys" show-screenshot-ui
 check "Shift+Print stays with GNOME" untouched "['<Shift>Print']" "$shell_keys" screenshot
 check "Alt+Print stays with GNOME" untouched "['<Alt>Print']" "$shell_keys" screenshot-window
+check "the Flameshot shortcut is in the list" untouched "['$custom_dir/flameshot/']" "$media_keys" custom-keybindings
+check "the Flameshot shortcut uses Print" untouched "'Print'" "$shortcut" binding
+check "the Flameshot shortcut opens the capture" untouched \
+  "'sh -c -- \"QT_QPA_PLATFORM=wayland flameshot gui\"'" "$shortcut" command
 
 isolated customized gsettings set "$shell_keys" show-screenshot-ui "['<Super>s', 'Print', '<Ctrl>Print']"
+isolated customized gsettings set "$media_keys" custom-keybindings "['$custom_dir/custom0/']"
 run_module customized
 check "other shortcuts of the GNOME screenshot tool are kept" customized "['<Super>s', '<Ctrl>Print']" \
   "$shell_keys" show-screenshot-ui
+customized_list="['$custom_dir/custom0/', '$custom_dir/flameshot/']"
+check "existing custom shortcuts are kept" customized "$customized_list" "$media_keys" custom-keybindings
+
+run_module customized
+check "a second run does not add the shortcut again" customized "$customized_list" "$media_keys" custom-keybindings
 
 if [[ "$failures" -gt 0 ]]; then
   exit 1

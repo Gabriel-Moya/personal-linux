@@ -11,7 +11,7 @@ trap 'printf "Error on line %s. Installation stopped.\n" "$LINENO" >&2' ERR
 # Without arguments, every module runs in the order of ALL_MODULES.
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ALL_MODULES=(repos packages jetbrains-toolbox docker gnome discord-badge cedilla)
+ALL_MODULES=(repos packages jetbrains-toolbox docker gnome flameshot discord-badge cedilla)
 
 # The module that each one needs. When a module fails, the ones that need it
 # are skipped and the others still run.
@@ -20,6 +20,7 @@ declare -A NEEDS=(
   [jetbrains-toolbox]=packages
   [docker]=packages
   [gnome]=packages
+  [flameshot]=packages
   [discord-badge]=packages
 )
 
