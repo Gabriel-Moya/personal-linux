@@ -52,7 +52,7 @@ favorite_apps=(
   brave-browser.desktop           # Brave
   google-chrome.desktop           # Chrome
   org.mozilla.firefox.desktop     # Firefox
-  code.desktop                    # Visual Studio Code
+  com.microsoft.VSCode.desktop    # Visual Studio Code
   com.discordapp.Discord.desktop  # Discord (Flatpak)
   md.obsidian.Obsidian.desktop     # Obsidian (Flatpak)
 )
