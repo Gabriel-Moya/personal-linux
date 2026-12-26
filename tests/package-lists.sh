@@ -29,6 +29,7 @@ check() {
 check "one package per line" 'foo\nbar\n' "foo,bar"
 check "comments and blank lines are ignored" '# tools\nfoo\n\n   \nbar # the bar\n' "foo,bar"
 check "spaces around a name are removed" '  foo\t\n' "foo"
+check "two names on a line are two packages" 'foo bar\n' "foo,bar"
 check "Windows line endings are accepted" 'foo\r\n\r\nbar # the bar\r\n' "foo,bar"
 check "a last line without a newline is read" 'foo\nbar' "foo,bar"
 check "a list with only comments is empty" '# nothing yet\n' ""
