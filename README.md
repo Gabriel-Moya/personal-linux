@@ -23,7 +23,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/Gabriel-Moya/personal-li
 | `jetbrains-toolbox` | Installs JetBrains Toolbox in the user's home |
 | `docker` | Enables Docker and adds the user to the `docker` group |
 | `gnome` | Enables the AppIndicator and Dash to Dock extensions, dock settings and pinned apps (keeps the ones you already pinned and adds the ones missing from its list at the end) |
-| `flameshot` | Opens Flameshot with the `Print` key (see [Flameshot](#flameshot)) |
+| `flameshot` | Opens Flameshot with the `Print` key and starts it at login (see [Flameshot](#flameshot)) |
 | `discord-badge` | Shows Discord's unread counter on its dock icon (see [Discord badge](#discord-badge)) |
 | `cedilla` | Makes `'` + `c` type `ç` on the US international layout (see [Cedilla](#cedilla)) |
 
@@ -50,12 +50,15 @@ The `flameshot` module makes the `Print` key open Flameshot, and only that key:
 - it removes `Print` from the shortcuts of GNOME's own screenshot tool;
 - it adds a custom shortcut that runs `sh -c -- "QT_QPA_PLATFORM=wayland flameshot gui"`, the command that [Flameshot recommends](https://flameshot.org/docs/guide/wayland-help/) for GNOME on Wayland.
 
+It also runs `flameshot config --autostart true`, so Flameshot starts in the background at the next login, with its icon in the system tray.
+
 The screenshot button in the system menu, `Shift+Print` (whole screen) and `Alt+Print` (window) still use GNOME's tool. Your other custom shortcuts are kept, but if one of them already uses `Print`, remove it: only one can use the key.
 
-To undo it, delete the Flameshot shortcut in Settings > Keyboard > View and Customize Shortcuts > Custom Shortcuts. Then give the key back to GNOME:
+To undo it, delete the Flameshot shortcut in Settings > Keyboard > View and Customize Shortcuts > Custom Shortcuts. Then give the key back to GNOME and turn off the start at login:
 
 ```bash
 gsettings reset org.gnome.shell.keybindings show-screenshot-ui
+flameshot config --autostart false
 ```
 
 ## Discord badge
