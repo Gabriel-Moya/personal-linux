@@ -4,6 +4,9 @@
 # account, without sudo (it asks for your password when needed):
 # bash -c "$(curl -fsSL https://raw.githubusercontent.com/Gabriel-Moya/personal-linux/refs/heads/master/boot.sh)"
 #
+# To run only some modules, put _ before their names:
+# bash -c "$(curl -fsSL https://raw.githubusercontent.com/Gabriel-Moya/personal-linux/refs/heads/master/boot.sh)" _ gnome
+#
 # To test another branch, use it both in the URL and in REF:
 # REF=my-branch bash -c "$(curl -fsSL https://raw.githubusercontent.com/Gabriel-Moya/personal-linux/refs/heads/my-branch/boot.sh)"
 
@@ -14,6 +17,20 @@ main() {
   if [ "$EUID" -eq 0 ]; then
     echo "Run without sudo; the script asks for it when needed." >&2
     exit 1
+  fi
+
+  # With bash -c, the first word after the script becomes $0, not an argument. A
+  # module name there would be ignored, and every module would run instead.
+  if [[ -n "${BASH_EXECUTION_STRING:-}" ]]; then
+    case "${0##*/}" in
+      bash | sh | _ | --) ;;
+      *)
+        printf 'Put _ before the module names: %s _' "bash -c \"\$(curl ...)\"" >&2
+        printf ' %s' "$0" "$@" >&2
+        printf '\n' >&2
+        exit 1
+        ;;
+    esac
   fi
 
   local ref="${REF:-master}"

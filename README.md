@@ -32,6 +32,12 @@ To run only some modules, pass their names:
 sudo bash install.sh gnome
 ```
 
+Without a local copy of the repository, put `_` before the names. `bash -c` takes the first word after the script as the script's own name, so `boot.sh` stops with an error if a module name is there.
+
+```bash
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/Gabriel-Moya/personal-linux/refs/heads/master/boot.sh)" _ gnome
+```
+
 ## Discord badge
 
 The Discord Flatpak does not show its unread counter on Dash to Dock by default, for two reasons:
