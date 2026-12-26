@@ -22,6 +22,7 @@ isolated() {
   mkdir -p "$home/run"
   chmod 700 "$home/run"
   env -i PATH="$PATH" HOME="$home" XDG_RUNTIME_DIR="$home/run" LC_ALL=C.UTF-8 GIO_USE_VFS=local \
+    REPO_DIR="$repo_dir" \
     dbus-run-session -- "$@"
 }
 

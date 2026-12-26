@@ -4,12 +4,22 @@
 set -euo pipefail
 trap 'printf "GNOME configuration: error on line %s.\n" "$LINENO" >&2' ERR
 
+: "${REPO_DIR:?run this module through install.sh}"
+
+# shellcheck source=lib/needs.sh
+. "$REPO_DIR/lib/needs.sh"
+
 printf 'GNOME settings: user=%s home=%s bus=%s\n' "$(id -un)" "$HOME" "${DBUS_SESSION_BUS_ADDRESS:-unset}"
 
 extension_uuids=(
   appindicatorsupport@rgcjonas.gmail.com
   dash-to-dock@micxgx.gmail.com
 )
+
+# The dock settings below only exist once the extension's package is installed.
+for uuid in "${extension_uuids[@]}"; do
+  needs_module packages "The GNOME extension $uuid" test -d "/usr/share/gnome-shell/extensions/$uuid"
+done
 
 for uuid in "${extension_uuids[@]}"; do
   enabled="$(gsettings get org.gnome.shell enabled-extensions)"
