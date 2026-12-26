@@ -10,8 +10,10 @@ dnf install -y "https://download1.rpmfusion.org/free/fedora/rpmfusion-free-relea
 # config-manager is provided by dnf5-plugins
 dnf install -y fedora-workstation-repositories dnf5-plugins
 
-# Prepare flatpak
+# Prepare flatpak. --if-not-exists leaves an existing remote as it is, even
+# when it is disabled, so it is enabled in a separate step.
 flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak remote-modify --enable flathub
 
 # Setup Visual Studio Code repository
 rpm --import https://packages.microsoft.com/keys/microsoft.asc
