@@ -97,6 +97,16 @@ If `~/.config/ibus/Compose`, `~/.config/gtk-4.0/Compose` or `~/.config/gtk-3.0/C
 
 To undo it, remove those lines from `~/.XCompose` (or delete the file if the module created it) and run `ibus restart`.
 
+## Tests
+
+From your regular user account (not with `sudo`):
+
+```bash
+for test in tests/*.sh; do bash "$test"; done
+```
+
+The tests use fake commands, temporary home directories and their own D-Bus sessions, so nothing is installed and your settings are not touched. `tests/gnome-favorites.sh` needs the packages from `packages/dnf.txt`. GitHub Actions runs the tests and ShellCheck on every pull request (`.github/workflows/tests.yml`).
+
 ## Testing in a VM
 
 From Git Bash on the host, with SSH enabled on the VM (`sudo systemctl enable --now sshd`) and a `fedora-vm` entry in `~/.ssh/config`:

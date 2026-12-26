@@ -35,6 +35,7 @@ if [[ -z "$TARGET_USER" || "$TARGET_USER" == "root" ]]; then
 fi
 id "$TARGET_USER" > /dev/null
 
+# shellcheck source=/dev/null
 os_id="$(. /etc/os-release && printf '%s' "${ID:-}")"
 if [[ "$os_id" != "fedora" ]]; then
   printf 'This setup only supports Fedora (found: %s).\n' "${os_id:-unknown}" >&2

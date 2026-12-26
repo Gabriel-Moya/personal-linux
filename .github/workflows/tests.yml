@@ -1,0 +1,42 @@
+name: Tests
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  boot:
+    name: boot.sh
+    # boot.sh refuses to run as root, and a container job runs as root.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tests
+        run: bash tests/boot-args.sh
+
+  fedora:
+    name: ShellCheck and tests on Fedora
+    runs-on: ubuntu-latest
+    container: fedora:latest
+    steps:
+      # tests/gnome-favorites.sh needs dconf, a D-Bus session and both extensions.
+      - name: Install what the checks need
+        run: >
+          dnf install -y ShellCheck git-core dconf dbus-daemon
+          gnome-shell-extension-appindicator gnome-shell-extension-dash-to-dock
+      - uses: actions/checkout@v7
+      - name: ShellCheck
+        run: shellcheck -x boot.sh install.sh lib/*.sh modules/*.sh modules/user/*.sh tests/*.sh
+      - name: Tests
+        run: |
+          for test in tests/*.sh; do
+            # The boot job runs this one.
+            if [ "$test" != tests/boot-args.sh ]; then
+              echo "== $test"
+              bash "$test"
+            fi
+          done
