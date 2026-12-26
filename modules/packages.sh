@@ -5,17 +5,8 @@ trap 'printf "%s: error on line %s.\n" "$0" "$LINENO" >&2' ERR
 
 : "${REPO_DIR:?run this module through install.sh}"
 
-# Prints one package per line, ignoring comments, blank lines and stray whitespace.
-read_list() {
-  local line
-  while IFS= read -r line || [[ -n "$line" ]]; do
-    line="${line%%#*}"
-    line="${line//[[:space:]]/}"
-    if [[ -n "$line" ]]; then
-      printf '%s\n' "$line"
-    fi
-  done < "$1"
-}
+# shellcheck source=lib/lists.sh
+. "$REPO_DIR/lib/lists.sh"
 
 mapfile -t DNF_PACKAGES < <(read_list "$REPO_DIR/packages/dnf.txt")
 mapfile -t FLATPAK_PACKAGES < <(read_list "$REPO_DIR/packages/flatpak.txt")

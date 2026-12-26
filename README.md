@@ -14,7 +14,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/Gabriel-Moya/personal-li
 
 ## Modules
 
-`install.sh` runs these modules in order. Modules in `modules/` run as root; the scripts in `modules/user/` run as the desktop user.
+`install.sh` runs these modules in order. Modules in `modules/` run as root; the scripts in `modules/user/` run as the desktop user. `lib/` has the functions they share.
 
 | Module | What it does |
 |---|---|
