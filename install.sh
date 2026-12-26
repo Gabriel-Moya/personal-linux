@@ -13,6 +13,16 @@ trap 'printf "Error on line %s. Installation stopped.\n" "$LINENO" >&2' ERR
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ALL_MODULES=(repos packages jetbrains-toolbox docker gnome discord-badge cedilla)
 
+# The module that each one needs. When a module fails, the ones that need it
+# are skipped and the others still run.
+declare -A NEEDS=(
+  [packages]=repos
+  [jetbrains-toolbox]=packages
+  [docker]=packages
+  [gnome]=packages
+  [discord-badge]=packages
+)
+
 if [ "$EUID" -ne 0 ]; then
   echo "Please run this script as root (e.g., using sudo)."
   exit 1
@@ -52,12 +62,36 @@ for module in "${modules[@]}"; do
   fi
 done
 
+failed=()
+skipped=()
+# Failed and skipped modules, in the order to run them again.
+run_again=()
+declare -A not_done=()
+
 for module in "${modules[@]}"; do
-  printf '==> %s\n' "$module"
-  bash "$REPO_DIR/modules/$module.sh" || {
-    printf 'Module %s failed. Installation stopped.\n' "$module" >&2
-    exit 1
-  }
+  needed="${NEEDS[$module]:-}"
+  if [[ -n "$needed" && -n "${not_done[$needed]:-}" ]]; then
+    printf '==> %s: skipped, because it needs %s\n' "$module" "$needed"
+    skipped+=("$module")
+  else
+    printf '==> %s\n' "$module"
+    if bash "$REPO_DIR/modules/$module.sh"; then
+      continue
+    fi
+    printf 'Module %s failed.\n' "$module" >&2
+    failed+=("$module")
+  fi
+  not_done[$module]=1
+  run_again+=("$module")
 done
+
+if [[ ${#run_again[@]} -gt 0 ]]; then
+  printf 'Installation finished with errors. Failed: %s.' "${failed[*]}" >&2
+  if [[ ${#skipped[@]} -gt 0 ]]; then
+    printf ' Skipped: %s.' "${skipped[*]}" >&2
+  fi
+  printf '\nFix the errors above and run them again: sudo bash install.sh %s\n' "${run_again[*]}" >&2
+  exit 1
+fi
 
 echo "Installation complete. Log out and log back in to apply the GNOME extensions and Docker group changes."

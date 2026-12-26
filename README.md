@@ -38,6 +38,8 @@ Without a local copy of the repository, put `_` before the names. `bash -c` take
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/Gabriel-Moya/personal-linux/refs/heads/master/boot.sh)" _ gnome
 ```
 
+When a module fails, the modules that need it are skipped and the others still run. `packages` needs `repos`; `jetbrains-toolbox`, `docker`, `gnome` and `discord-badge` need `packages`. The summary at the end shows the command that runs the failed and skipped modules again.
+
 A module that runs alone stops with the name of the module to run first when what it needs is not installed.
 
 ## Discord badge
