@@ -17,10 +17,21 @@ if [[ ${#DNF_PACKAGES[@]} -eq 0 || ${#FLATPAK_PACKAGES[@]} -eq 0 ]]; then
   exit 1
 fi
 
+# The repositories and the Flathub remote come from the repos module.
+repos_hint() {
+  echo "If a package or the Flathub remote was not found, run the repos module first: sudo bash install.sh repos" >&2
+}
+
 # Flatpak Packages
 for package in "${FLATPAK_PACKAGES[@]}"; do
-  flatpak install -y flathub "$package"
+  if ! flatpak install -y flathub "$package"; then
+    repos_hint
+    exit 1
+  fi
 done
 
 # DNF Packages
-dnf --refresh install -y "${DNF_PACKAGES[@]}"
+if ! dnf --refresh install -y "${DNF_PACKAGES[@]}"; then
+  repos_hint
+  exit 1
+fi
