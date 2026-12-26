@@ -64,11 +64,13 @@ dbus-monitor --session "interface='com.canonical.Unity.LauncherEntry'"
 To undo it:
 
 ```bash
-flatpak override --user --unset-env=XDG_CURRENT_DESKTOP com.discordapp.Discord
+flatpak override --user --reset com.discordapp.Discord
 systemctl --user disable --now discord-badge-bridge.service
 rm ~/.local/bin/discord-badge-bridge.py ~/.config/systemd/user/discord-badge-bridge.service
 systemctl --user daemon-reload
 ```
+
+`--reset` removes every user override for Discord, including any you added yourself. Restart Discord afterwards.
 
 ## Cedilla
 
