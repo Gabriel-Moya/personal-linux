@@ -48,6 +48,16 @@ if [[ "$custom" != *"'$shortcut_path'"* ]]; then
   gsettings set "$media_keys" custom-keybindings "$custom"
 fi
 
+# Start Flameshot in the background at login. Its own command creates the
+# autostart file and also turns on the option in Flameshot's settings.
+autostart_file="${XDG_CONFIG_HOME:-$HOME/.config}/autostart/Flameshot.desktop"
+flameshot config --autostart true
+if [[ ! -e "$autostart_file" ]]; then
+  # When the option is already on, Flameshot does not create a missing file.
+  flameshot config --autostart false
+  flameshot config --autostart true
+fi
+
 # Read back from new gsettings processes: a successful command alone does not
 # guarantee the preferences were saved for this user.
 native="$(gsettings get org.gnome.shell.keybindings show-screenshot-ui)"
@@ -65,3 +75,8 @@ if [[ "$custom" != *"'$shortcut_path'"* || "$saved_binding" != "'Print'" || "$sa
   echo "Flameshot: the Print shortcut was not saved correctly." >&2
   exit 1
 fi
+if [[ ! -e "$autostart_file" ]]; then
+  printf 'Flameshot: %s was not created, so it will not start at login.\n' "$autostart_file" >&2
+  exit 1
+fi
+printf 'Flameshot starts at login: %s\n' "$autostart_file"

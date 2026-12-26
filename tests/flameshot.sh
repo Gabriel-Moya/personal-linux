@@ -1,6 +1,7 @@
 #!/bin/bash
-# Checks the shortcuts that modules/user/flameshot.sh saves. Each case runs with
-# its own home directory and D-Bus session, so your GNOME settings are not touched.
+# Checks the shortcuts and the autostart file that modules/user/flameshot.sh
+# saves. Each case runs with its own home directory and D-Bus session, so your
+# GNOME settings are not touched.
 # Needs the settings schemas from gnome-shell and gnome-settings-daemon.
 # Usage: bash tests/flameshot.sh
 
@@ -12,9 +13,29 @@ trap 'rm -rf --one-file-system -- "$tmp"' EXIT
 
 failures=0
 
-# The module only checks that Flameshot is there, so a fake one is enough.
+# A fake "flameshot config --autostart <true|false>". Like Flameshot 14, it does
+# nothing when its settings already have that value, even without the file.
 mkdir "$tmp/bin"
-printf '#!/bin/bash\n' > "$tmp/bin/flameshot"
+cat > "$tmp/bin/flameshot" <<'FAKE'
+#!/bin/bash
+settings="$HOME/.config/flameshot/flameshot.ini"
+file="$HOME/.config/autostart/Flameshot.desktop"
+[[ "$1 $2" == "config --autostart" ]] || exit 1
+mkdir -p "${settings%/*}" "${file%/*}"
+saved=false
+if [[ -e "$settings" ]]; then
+  saved="$(< "$settings")"
+fi
+if [[ "$3" == "$saved" ]]; then
+  exit 0
+fi
+echo "$3" > "$settings"
+if [[ "$3" == true ]]; then
+  touch "$file"
+else
+  rm -f "$file"
+fi
+FAKE
 chmod +x "$tmp/bin/flameshot"
 PATH="$tmp/bin:$PATH"
 
@@ -51,6 +72,16 @@ check() {
   fi
 }
 
+# check_autostart <description> <case>
+check_autostart() {
+  if [[ -e "$tmp/$2/.config/autostart/Flameshot.desktop" ]]; then
+    printf 'ok: %s\n' "$1"
+  else
+    printf 'FAILED: %s\n' "$1" >&2
+    failures=$((failures + 1))
+  fi
+}
+
 shell_keys=org.gnome.shell.keybindings
 media_keys=org.gnome.settings-daemon.plugins.media-keys
 custom_dir=/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings
@@ -64,6 +95,7 @@ check "the Flameshot shortcut is in the list" untouched "['$custom_dir/flameshot
 check "the Flameshot shortcut uses Print" untouched "'Print'" "$shortcut" binding
 check "the Flameshot shortcut opens the capture" untouched \
   "'sh -c -- \"QT_QPA_PLATFORM=wayland flameshot gui\"'" "$shortcut" command
+check_autostart "Flameshot starts at login" untouched
 
 isolated customized gsettings set "$shell_keys" show-screenshot-ui "['<Super>s', 'Print', '<Ctrl>Print']"
 isolated customized gsettings set "$media_keys" custom-keybindings "['$custom_dir/custom0/']"
@@ -75,6 +107,11 @@ check "existing custom shortcuts are kept" customized "$customized_list" "$media
 
 run_module customized
 check "a second run does not add the shortcut again" customized "$customized_list" "$media_keys" custom-keybindings
+check_autostart "a second run keeps the autostart file" customized
+
+rm "$tmp/customized/.config/autostart/Flameshot.desktop"
+run_module customized
+check_autostart "a deleted autostart file is created again" customized
 
 if [[ "$failures" -gt 0 ]]; then
   exit 1
