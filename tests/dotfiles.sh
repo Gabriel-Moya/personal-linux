@@ -82,6 +82,18 @@ check "the clone stays in the home directory" "https://github.com/Gabriel-Moya/d
 run_module
 check "a second run installs from the same clone" "0 v1 v1" "$status $(installed)"
 
+publish v2
+run_module
+check "an existing clone is updated before it is installed" "0 v1 v1 v2" "$status $(installed)"
+
+# The next update changes the same file as the local work, so Git refuses it.
+echo "# local change" >> "$home/.dotfiles/install.sh"
+publish v3
+run_module
+check "without an update, the module warns and installs what is there" "0 v1 v1 v2 v2 true" \
+  "$status $(installed) $([[ "$output" == *"Warning: could not update $home/.dotfiles."* ]] && echo true)"
+check "local changes are kept" "# local change" "$(tail -n 1 "$home/.dotfiles/install.sh")"
+
 use_home other
 mkdir "$home/.dotfiles"
 echo "mine" > "$home/.dotfiles/file"

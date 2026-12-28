@@ -1,6 +1,6 @@
 #!/bin/bash
 # Runs as the desktop user; started by modules/dotfiles.sh.
-# Clones the dotfiles repository and runs its install.sh.
+# Clones or updates the dotfiles repository and runs its install.sh.
 
 set -euo pipefail
 trap 'printf "Dotfiles: error on line %s.\n" "$LINENO" >&2' ERR
@@ -19,7 +19,11 @@ repo_url="https://github.com/Gabriel-Moya/dotfiles.git"
 dotfiles_dir="$HOME/.dotfiles"
 
 if [[ -e "$dotfiles_dir/.git" ]]; then
-  printf 'Using the dotfiles that are already in %s.\n' "$dotfiles_dir"
+  # This never discards local work: with --ff-only, Git stops when there are
+  # changes or commits that the update would touch.
+  if ! git -C "$dotfiles_dir" pull --ff-only; then
+    printf 'Warning: could not update %s. Installing the dotfiles as they are there.\n' "$dotfiles_dir" >&2
+  fi
 elif [[ -e "$dotfiles_dir" || -L "$dotfiles_dir" ]]; then
   printf 'Dotfiles: %s already exists and is not a Git repository. Please review it before retrying.\n' "$dotfiles_dir" >&2
   exit 1
