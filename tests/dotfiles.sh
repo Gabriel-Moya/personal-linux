@@ -76,6 +76,8 @@ check() {
 use_home new
 run_module
 check "the dotfiles are cloned and installed" "0 v1" "$status $(installed)"
+check "without a session, it asks for a new login" true \
+  "$([[ "$output" == *"Log out and log back in to apply the compose rules."* ]] && echo true)"
 check "the clone stays in the home directory" "https://github.com/Gabriel-Moya/dotfiles.git" \
   "$(git -C "$home/.dotfiles" config remote.origin.url)"
 

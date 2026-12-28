@@ -33,3 +33,11 @@ else
 fi
 
 bash "$dotfiles_dir/install.sh"
+
+# IBus loads ~/.XCompose when it starts. Without a user session to restart it
+# in, the change applies at the next login.
+if [[ -S "${XDG_RUNTIME_DIR:-}/bus" ]] && command -v ibus > /dev/null && ibus restart > /dev/null 2>&1; then
+  echo "IBus restarted. Apps that do not use IBus apply the compose rules when reopened."
+else
+  echo "Could not restart IBus from here. Log out and log back in to apply the compose rules."
+fi
