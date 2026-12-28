@@ -7,6 +7,9 @@ vlc-plugin-ffmpeg
 libavcodec-freeworld
 google-chrome-stable
 brave-browser
+# Dotfiles: git clones them and stow links them
+git
+stow
 # Docker packages
 docker-ce
 docker-ce-cli
