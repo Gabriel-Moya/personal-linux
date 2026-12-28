@@ -56,11 +56,11 @@ check() {
 }
 
 install ""
-check "no names runs every module in order" 0 "repos packages jetbrains-toolbox docker gnome flameshot discord-badge dotfiles cedilla" \
+check "no names runs every module in order" 0 "repos packages jetbrains-toolbox docker gnome flameshot discord-badge dotfiles" \
   "Log out and log back in to apply: the Docker group, the GNOME extensions, Flameshot in the background."
 
-install "" cedilla
-check "a module that needs no new login does not ask for one" 0 "cedilla" "Installation complete." "Log out"
+install "" dotfiles
+check "a module that needs no new login does not ask for one" 0 "dotfiles" "Installation complete." "Log out"
 
 install "" docker
 check "the new login is only for the modules that ran" 0 "docker" "to apply: the Docker group." "GNOME"
@@ -70,16 +70,16 @@ check "an unknown name stops before any module runs" 1 "" "Unknown module: typo"
 
 install "gnome"
 check "a failure does not stop the modules that do not need it" 1 \
-  "repos packages jetbrains-toolbox docker gnome flameshot discord-badge dotfiles cedilla" \
+  "repos packages jetbrains-toolbox docker gnome flameshot discord-badge dotfiles" \
   "Failed: gnome." "Installation complete"
 check "the summary shows how to run the failed module again" 1 \
-  "repos packages jetbrains-toolbox docker gnome flameshot discord-badge dotfiles cedilla" \
+  "repos packages jetbrains-toolbox docker gnome flameshot discord-badge dotfiles" \
   "sudo bash install.sh gnome" "Skipped"
 
 install "repos"
-check "the modules that need a failed one are skipped" 1 "repos cedilla" \
+check "the modules that need a failed one are skipped" 1 "repos" \
   "Failed: repos. Skipped: packages jetbrains-toolbox docker gnome flameshot discord-badge dotfiles."
-check "the summary lists failed and skipped modules in order" 1 "repos cedilla" \
+check "the summary lists failed and skipped modules in order" 1 "repos" \
   "sudo bash install.sh repos packages jetbrains-toolbox docker gnome flameshot discord-badge dotfiles"
 
 install "docker" docker gnome
