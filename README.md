@@ -25,6 +25,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/Gabriel-Moya/personal-li
 | `gnome` | Enables the AppIndicator and Dash to Dock extensions, dock settings and pinned apps (keeps the ones you already pinned and adds the ones missing from its list at the end) |
 | `flameshot` | Opens Flameshot with the `Print` key and starts it at login (see [Flameshot](#flameshot)) |
 | `discord-badge` | Shows Discord's unread counter on its dock icon (see [Discord badge](#discord-badge)) |
+| `dotfiles` | Clones my [dotfiles](https://github.com/Gabriel-Moya/dotfiles) and links them in the user's home (see [Dotfiles](#dotfiles)) |
 | `cedilla` | Makes `'` + `c` type `ç` on the US international layout (see [Cedilla](#cedilla)) |
 
 To run only some modules, pass their names:
@@ -39,7 +40,7 @@ Without a local copy of the repository, put `_` before the names. `bash -c` take
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/Gabriel-Moya/personal-linux/refs/heads/master/boot.sh)" _ gnome
 ```
 
-When a module fails, the modules that need it are skipped and the others still run. `packages` needs `repos`; `jetbrains-toolbox`, `docker`, `gnome`, `flameshot` and `discord-badge` need `packages`. The summary at the end shows the command that runs the failed and skipped modules again.
+When a module fails, the modules that need it are skipped and the others still run. `packages` needs `repos`; `jetbrains-toolbox`, `docker`, `gnome`, `flameshot`, `discord-badge` and `dotfiles` need `packages`. The summary at the end shows the command that runs the failed and skipped modules again.
 
 A module that runs alone stops with the name of the module to run first when what it needs is not installed.
 
@@ -94,6 +95,14 @@ systemctl --user daemon-reload
 ```
 
 `--reset` removes every user override for Discord, including any you added yourself. Restart Discord afterwards.
+
+## Dotfiles
+
+The `dotfiles` module clones [Gabriel-Moya/dotfiles](https://github.com/Gabriel-Moya/dotfiles) to `~/.dotfiles` and runs its `install.sh`, which links the files in the home directory. Keep the folder, because the links lead to it.
+
+When `~/.dotfiles` is already there, the module updates it first. It never discards local work: if Git cannot update the folder, the module shows a warning and installs the dotfiles as they are.
+
+IBus reads `~/.XCompose`, one of the linked files, when it starts. When the module runs inside the desktop session, it restarts IBus; otherwise, log out and log back in.
 
 ## Cedilla
 
