@@ -26,7 +26,6 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/Gabriel-Moya/personal-li
 | `flameshot` | Opens Flameshot with the `Print` key and starts it at login (see [Flameshot](#flameshot)) |
 | `discord-badge` | Shows Discord's unread counter on its dock icon (see [Discord badge](#discord-badge)) |
 | `dotfiles` | Clones my [dotfiles](https://github.com/Gabriel-Moya/dotfiles) and links them in the user's home (see [Dotfiles](#dotfiles)) |
-| `cedilla` | Makes `'` + `c` type `ç` on the US international layout (see [Cedilla](#cedilla)) |
 
 To run only some modules, pass their names:
 
@@ -103,27 +102,6 @@ The `dotfiles` module clones [Gabriel-Moya/dotfiles](https://github.com/Gabriel-
 When `~/.dotfiles` is already there, the module updates it first. It never discards local work: if Git cannot update the folder, the module shows a warning and installs the dotfiles as they are.
 
 IBus reads `~/.XCompose`, one of the linked files, when it starts. When the module runs inside the desktop session, it restarts IBus; otherwise, log out and log back in.
-
-## Cedilla
-
-On the US international layout (`us+intl` or `us+alt-intl`) with IBus, the GNOME default on Fedora, `'` + `c` types `ć`. The `cedilla` module makes it type `ç` by adding these lines to `~/.XCompose`:
-
-```
-include "%L"
-
-<dead_acute> <c> : "ç" ccedilla
-<dead_acute> <C> : "Ç" Ccedilla
-```
-
-- `include "%L"` loads the default compose table for the locale. Without it, some apps lose every other accent combination. If the file does not have it, the module adds it at the top.
-- When the same sequence is defined twice, the last definition wins. The module appends the rules unless they already come after every `include` line and every other definition of the same sequence.
-- An existing file keeps its content: the module only adds what is missing, so it can run again without duplicating lines.
-
-IBus reads the file when it starts. When the module runs inside the desktop session, it restarts IBus; otherwise, log out and log back in. Apps that do not use IBus apply the change when reopened.
-
-If `~/.config/ibus/Compose`, `~/.config/gtk-4.0/Compose` or `~/.config/gtk-3.0/Compose` exists, it may be read instead of `~/.XCompose`. The module warns about it; add the same rules to that file.
-
-To undo it, remove those lines from `~/.XCompose` (or delete the file if the module created it) and run `ibus restart`.
 
 ## Tests
 
