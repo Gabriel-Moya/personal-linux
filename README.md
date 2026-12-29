@@ -25,7 +25,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/Gabriel-Moya/personal-li
 | `gnome` | Enables the AppIndicator and Dash to Dock extensions, dock settings and pinned apps (keeps the ones you already pinned and adds the ones missing from its list at the end) |
 | `flameshot` | Opens Flameshot with the `Print` key and starts it at login (see [Flameshot](#flameshot)) |
 | `discord-badge` | Shows Discord's unread counter on its dock icon (see [Discord badge](#discord-badge)) |
-| `cedilla` | Makes `'` + `c` type `ç` on the US international layout (see [Cedilla](#cedilla)) |
+| `dotfiles` | Clones my [dotfiles](https://github.com/Gabriel-Moya/dotfiles) and links them in the user's home (see [Dotfiles](#dotfiles)) |
 
 To run only some modules, pass their names:
 
@@ -39,7 +39,7 @@ Without a local copy of the repository, put `_` before the names. `bash -c` take
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/Gabriel-Moya/personal-linux/refs/heads/master/boot.sh)" _ gnome
 ```
 
-When a module fails, the modules that need it are skipped and the others still run. `packages` needs `repos`; `jetbrains-toolbox`, `docker`, `gnome`, `flameshot` and `discord-badge` need `packages`. The summary at the end shows the command that runs the failed and skipped modules again.
+When a module fails, the modules that need it are skipped and the others still run. `packages` needs `repos`; `jetbrains-toolbox`, `docker`, `gnome`, `flameshot`, `discord-badge` and `dotfiles` need `packages`. The summary at the end shows the command that runs the failed and skipped modules again.
 
 A module that runs alone stops with the name of the module to run first when what it needs is not installed.
 
@@ -95,26 +95,13 @@ systemctl --user daemon-reload
 
 `--reset` removes every user override for Discord, including any you added yourself. Restart Discord afterwards.
 
-## Cedilla
+## Dotfiles
 
-On the US international layout (`us+intl` or `us+alt-intl`) with IBus, the GNOME default on Fedora, `'` + `c` types `ć`. The `cedilla` module makes it type `ç` by adding these lines to `~/.XCompose`:
+The `dotfiles` module clones [Gabriel-Moya/dotfiles](https://github.com/Gabriel-Moya/dotfiles) to `~/.dotfiles` and runs its `install.sh`, which links the files in the home directory. Keep the folder, because the links lead to it.
 
-```
-include "%L"
+When `~/.dotfiles` is already there, the module updates it first. It never discards local work: if Git cannot update the folder, the module shows a warning and installs the dotfiles as they are.
 
-<dead_acute> <c> : "ç" ccedilla
-<dead_acute> <C> : "Ç" Ccedilla
-```
-
-- `include "%L"` loads the default compose table for the locale. Without it, some apps lose every other accent combination. If the file does not have it, the module adds it at the top.
-- When the same sequence is defined twice, the last definition wins. The module appends the rules unless they already come after every `include` line and every other definition of the same sequence.
-- An existing file keeps its content: the module only adds what is missing, so it can run again without duplicating lines.
-
-IBus reads the file when it starts. When the module runs inside the desktop session, it restarts IBus; otherwise, log out and log back in. Apps that do not use IBus apply the change when reopened.
-
-If `~/.config/ibus/Compose`, `~/.config/gtk-4.0/Compose` or `~/.config/gtk-3.0/Compose` exists, it may be read instead of `~/.XCompose`. The module warns about it; add the same rules to that file.
-
-To undo it, remove those lines from `~/.XCompose` (or delete the file if the module created it) and run `ibus restart`.
+IBus reads `~/.XCompose`, one of the linked files, when it starts. When the module runs inside the desktop session, it restarts IBus; otherwise, log out and log back in.
 
 ## Tests
 

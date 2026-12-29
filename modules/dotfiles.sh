@@ -11,4 +11,4 @@ trap 'printf "%s: error on line %s.\n" "$0" "$LINENO" >&2' ERR
 
 # In the desktop user's session, IBus can be restarted right away. Without a
 # session, the change applies at the next login.
-run_as_user bash "$REPO_DIR/modules/user/cedilla.sh"
+run_as_user bash "$REPO_DIR/modules/user/dotfiles.sh"
